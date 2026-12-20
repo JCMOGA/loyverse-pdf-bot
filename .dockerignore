@@ -1,0 +1,16 @@
+# Docker build kontekstiga kirmaydi
+.env
+.env.*
+!.env.example
+node_modules
+dist
+public
+data
+test
+coverage
+*.log
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store

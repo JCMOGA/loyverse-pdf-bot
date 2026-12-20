@@ -1,0 +1,18 @@
+# Caddy: Let's Encrypt HTTPS sertifikatini avtomatik oladi va yangilaydi.
+# Domen .env dagi PUBLIC_DOMAIN dan olinadi (DNS A-yozuvi VPS IP'siga qaratilgan bo'lishi kerak).
+#
+# Sertifikat muddati haqida xat olish uchun (ixtiyoriy) quyidagini oching:
+# {
+# 	email siz@example.com
+# }
+
+{$PUBLIC_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	reverse_proxy app:3000
+}

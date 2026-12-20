@@ -1,0 +1,38 @@
+{
+  "name": "loyverse-pdf-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loyverse (1 filial) uchun shaxsiy Telegram bot + Mini App: tovarlar va oylik statistika PDF eksporti",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build:server && npm run build:webapp",
+    "build:server": "tsc -p tsconfig.json",
+    "build:webapp": "node scripts/build-webapp.mjs",
+    "start": "node dist/index.js",
+    "dev": "node scripts/build-webapp.mjs && tsx watch --env-file=.env src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p webapp/tsconfig.json --noEmit && tsc -p test/tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10",
+    "grammy": "^1.48.0",
+    "loyverse": "0.1.7",
+    "luxon": "^3.7.2",
+    "pdf-lib": "^1.17.1",
+    "pino": "^10.4.0",
+    "puppeteer-core": "^26.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,70 @@
+# 2 vCPU / 4 GB RAM VPS uchun: app ≤ 1.5 CPU / 2 GB (Chromium PDF yasash paytida), Caddy ≤ 0.5 CPU / 256 MB.
+# Ishga tushirish: docker compose up -d --build
+name: loyverse-pdf-bot
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: .
+    image: loyverse-pdf-bot:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Konteyner ichidagi yo'llar (.env dagi qiymatlardan ustun turadi)
+      DATA_DIR: /app/data
+      CHROMIUM_PATH: /usr/bin/chromium
+      HOST: 0.0.0.0
+      PORT: "3000"
+      NODE_OPTIONS: --max-old-space-size=768
+    # Port tashqariga ochilmaydi — faqat Caddy (HTTPS) orqali.
+    expose:
+      - "3000"
+    volumes:
+      - app-data:/app/data
+    # Xavfsizlik: faqat o'qish uchun fayl tizimi, imtiyozlarsiz, root emas (Dockerfile: USER node)
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    shm_size: 256mb
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 2g
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?PUBLIC_DOMAIN .env faylida koʻrsatilishi shart}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
+    logging: *logging
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:
